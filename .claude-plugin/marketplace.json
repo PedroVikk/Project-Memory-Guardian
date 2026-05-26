@@ -1,0 +1,23 @@
+{
+  "name": "Project-Memory-Guardian",
+  "owner": {
+    "name": "PedroVikk",
+    "url": "https://github.com/PedroVikk"
+  },
+  "plugins": [
+    {
+      "name": "project-memory-guardian",
+      "source": ".",
+      "description": "Persistent memory framework for AI-assisted engineering. Anti-hallucination, impact tracking, checkpoints, profiles per project type and per layer.",
+      "version": "2.0.0",
+      "category": "engineering",
+      "tags": [
+        "memory",
+        "context",
+        "anti-hallucination",
+        "architecture",
+        "checkpoints"
+      ]
+    }
+  ]
+}

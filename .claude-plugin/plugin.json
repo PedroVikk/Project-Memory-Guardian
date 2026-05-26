@@ -1,0 +1,20 @@
+{
+  "name": "project-memory-guardian",
+  "version": "2.0.0",
+  "description": "Persistent memory framework for AI-assisted engineering. Anti-hallucination, impact tracking, checkpoints, profiles per project type and per layer.",
+  "author": {
+    "name": "PedroVikk",
+    "url": "https://github.com/PedroVikk"
+  },
+  "homepage": "https://github.com/PedroVikk/Project-Memory-Guardian",
+  "repository": "https://github.com/PedroVikk/Project-Memory-Guardian",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "context",
+    "anti-hallucination",
+    "architecture",
+    "checkpoints",
+    "ai-engineering"
+  ]
+}
