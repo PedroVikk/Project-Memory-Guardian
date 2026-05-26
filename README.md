@@ -1,161 +1,124 @@
 # Project Memory Guardian
 
-> **Versão 2.0** — framework de memória persistente para engenharia de software assistida por IA.
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/PedroVikk/Project-Memory-Guardian)
+[![Plugin](https://img.shields.io/badge/Claude%20Code-plugin-orange.svg)](https://docs.claude.com/en/docs/claude-code/plugins)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](#)
+
+> **Versão 2.0** — plugin de memória persistente para Claude Code. Anti-alucinação, rastreamento de impacto, checkpoints e perfis arquiteturais para engenharia assistida por IA.
 >
-> 🇧🇷 **Português abaixo** · 🇺🇸 [English version below](#english-version)
+> 🇧🇷 **Português abaixo** · 🇺🇸 [English version below](#-english-version)
 
 ---
 
 # 🇧🇷 Versão em Português
 
-Transforma qualquer projeto em um ambiente de engenharia **autoexplicativo, resiliente a IA, resiliente a contexto e modular** que sobrevive a resets de chat, troca de IA e longos períodos de inatividade.
+Transforma qualquer projeto em ambiente de engenharia **autoexplicativo, resiliente a IA, resiliente a contexto e modular** que sobrevive a resets de chat, troca de IA e longos períodos de inatividade.
+
+## Sumário
+
+- [Instalação](#instalação)
+- [Como funciona](#como-funciona)
+- [Início rápido](#início-rápido)
+- [Comandos](#comandos)
+- [Perfis](#perfis)
+- [Configuração](#configuração)
+- [Workflow diário](#workflow-diário)
+- [Anti-alucinação](#protocolo-anti-alucinação)
+- [Rastreamento de impacto](#rastreamento-de-impacto)
+- [Estrutura do repositório](#estrutura-do-repositório)
 
 ---
 
-## Instalação (plugin Claude Code)
+## Instalação
 
-Em qualquer projeto, dentro do Claude Code:
+### Via marketplace (recomendado)
+
+Dentro do Claude Code, em qualquer projeto:
 
 ```
 /plugin marketplace add PedroVikk/Project-Memory-Guardian
 /plugin install project-memory-guardian@Project-Memory-Guardian
 ```
 
-Em seguida:
+Para atualizar mais tarde:
 
 ```
-/bootstrap-memory     # primeira vez no projeto (wizard + analisa repo)
-/init-guardian        # início de cada chat
+/plugin marketplace update Project-Memory-Guardian
 ```
 
-Comandos ficam disponíveis como slash commands nativos (`/init-guardian`, `/sync-memory`, `/checkpoint`, `/impact`, `/handoff`, ...).
-
-### Instalação manual (sem marketplace)
+### Manual (marketplace local)
 
 ```powershell
-git clone https://github.com/PedroVikk/Project-Memory-Guardian.git
-# adicione o caminho clonado como marketplace local:
-# /plugin marketplace add <caminho-local>
+git clone https://github.com/PedroVikk/Project-Memory-Guardian.git C:\plugins\guardian
+```
+
+No Claude Code:
+
+```
+/plugin marketplace add C:\plugins\guardian
+/plugin install project-memory-guardian@Project-Memory-Guardian
+```
+
+### Primeira vez no projeto-alvo
+
+```
+/bootstrap-memory     # wizard de 10 perguntas + analisa repo + gera checkpoint
+/init-guardian        # carrega skill no início de cada chat
 ```
 
 ---
 
-## O que faz
+## Como funciona
 
-Guardian instala uma camada de conhecimento `/ai-memory/` ao lado do código. Qualquer assistente de IA (Claude, Copilot, Cursor, ChatGPT, ...) lê no início da sessão e retoma com contexto completo do projeto — arquitetura, convenções, estado atual, riscos abertos, trabalho pendente.
+Guardian tem duas camadas:
+
+1. **Plugin** (este repo) — slash commands + skill `guardian` que o Claude Code carrega.
+2. **Template `ai-memory/`** — estrutura de pastas + arquivos `.md` que `/bootstrap-memory` copia para dentro do projeto-alvo. Vira a base de conhecimento persistente daquele projeto.
+
+Qualquer assistente de IA (Claude, Copilot, Cursor, ChatGPT, ...) que ler `ai-memory/` consegue retomar o projeto com contexto completo — arquitetura, convenções, estado atual, riscos abertos, trabalho pendente.
 
 ### Garantias
 - **Memória persistente** — sobrevive a chats, modelos, semanas de silêncio.
 - **Anti-alucinação** — fatos vêm do código real ou da memória; nunca inventados.
-- **Rastreamento de impacto** — toda mudança rastreada até o raio de impacto direto + indireto.
-- **Consistência arquitetural** — regras de camadas, convenções, idioma aplicados.
+- **Rastreamento de impacto** — toda mudança rastreada nos eixos direto, indireto, arquitetural, contrato, API, DB, auth, evento, dependência.
+- **Consistência arquitetural** — regras de camada, convenções e idioma aplicados.
 - **Continuidade multi-IA** — qualquer assistente assume via `/init-guardian`.
 - **Handoffs de contexto** — `/handoff` empacota documento completo de retomada.
-- **Checkpoints modulares** — snapshots de marcos em `/ai-memory/CHECKPOINTS/`.
+- **Checkpoints modulares** — snapshots de marcos em `ai-memory/CHECKPOINTS/`.
 - **Workflows configuráveis** — perfis por tipo de projeto e por camada (frontend/backend/database).
-
----
-
-## Sistema de arquivos
-
-```
-ai-memory/
-├── CORE/         arquivos fonte da verdade (manifesto, config, regras, estado)
-├── MODULES/      um arquivo por módulo
-├── API/          contratos públicos (HTTP, gRPC, CLI, eventos)
-├── DATABASE/     schemas + notas de migração
-├── FLOWS/        fluxos críticos ponta-a-ponta
-├── DECISIONS/    ADRs
-├── CHECKPOINTS/  snapshots datados de marcos
-├── REPORTS/      saídas de impacto / audit / handoff
-├── COMMANDS/     definições de comandos
-├── SKILLS/       skill principal (guardian.md)
-└── PROFILES/
-    ├── *.md             perfis globais
-    ├── FRONTEND/*.md    perfis frontend
-    ├── BACKEND/*.md     perfis backend
-    └── DATABASE/*.md    perfis database
-```
 
 ---
 
 ## Início rápido
 
-### 1. Primeira vez no projeto
-
-```
-/bootstrap-memory
-```
-
-Executa wizard de setup com 10 perguntas, escolhe perfis, analisa o repo, gera docs modulares, escreve primeiro checkpoint.
-
-### 2. Início de cada novo chat
-
-```
-/init-guardian
-```
-
-Carrega skill, config, regras, estado atual, último checkpoint. IA confirma com uma linha:
-`Guardian active — profile: <nome> — last checkpoint: <data-slug>`.
-
-### 3. Após qualquer mudança relevante
-
-```
-/sync-memory
-```
-
-Detecta diffs, atualiza módulos donos, propaga impactos indiretos, adiciona ao changelog.
-
-### 4. Após feature / marco
-
-```
-/checkpoint
-```
-
-Escreve snapshot datado: estado, pontos frágeis, riscos abertos, próximos passos.
-
-### 5. Antes de encerrar o chat
-
-```
-/handoff
-```
-
-Produz pacote de retomada para que a próxima sessão não perca contexto.
-
-### 6. Antes de mudanças arriscadas
-
-```
-/impact
-```
-
-Expõe raio de impacto em deps diretas, contratos, API, DB, auth, eventos, dependências.
-
-### 7. Health check periódico
-
-```
-/audit-architecture
-```
-
-Compara código real vs memória persistente; sinaliza desvios, anti-padrões, violações.
+| Quando | Comando | O que faz |
+|--------|---------|-----------|
+| 1ª vez no projeto | `/bootstrap-memory` | Wizard + analisa repo + 1º checkpoint |
+| Início de cada chat | `/init-guardian` | Carrega skill, config, regras, estado |
+| Após mudança | `/sync-memory` | Reconcilia memória com código |
+| Após feature/marco | `/checkpoint [slug]` | Snapshot datado |
+| Antes de mudança arriscada | `/impact` | Análise de raio de impacto |
+| Antes de encerrar chat | `/handoff [slug]` | Pacote de retomada |
+| Health check periódico | `/audit-architecture` | Desvios + anti-padrões |
 
 ---
 
 ## Comandos
 
-| Comando | Propósito |
-|---------|-----------|
-| [`/init-guardian`](ai-memory/COMMANDS/init-guardian.md) | Ritual de início de chat |
-| [`/bootstrap-memory`](ai-memory/COMMANDS/bootstrap-memory.md) | Wizard único de setup |
-| [`/sync-memory`](ai-memory/COMMANDS/sync-memory.md) | Reconcilia memória com código |
-| [`/checkpoint`](ai-memory/COMMANDS/checkpoint.md) | Snapshot de marco |
-| [`/impact`](ai-memory/COMMANDS/impact.md) | Análise de raio de impacto |
-| [`/handoff`](ai-memory/COMMANDS/handoff.md) | Pacote de retomada de fim de chat |
-| [`/audit-architecture`](ai-memory/COMMANDS/audit-architecture.md) | Auditoria de desvios + anti-padrões |
-| [`/use-profile`](ai-memory/COMMANDS/use-profile.md) | Aplica perfil global |
-| [`/use-layer-profile`](ai-memory/COMMANDS/use-layer-profile.md) | Aplica perfil frontend/backend/database |
-| [`/create-profile`](ai-memory/COMMANDS/create-profile.md) | Cria novo perfil |
-| [`/export-config`](ai-memory/COMMANDS/export-config.md) | Empacota config + perfis |
-| [`/import-config`](ai-memory/COMMANDS/import-config.md) | Carrega pacote de config |
+| Comando | Argumento | Propósito |
+|---------|-----------|-----------|
+| [`/init-guardian`](commands/init-guardian.md) | — | Ritual de início de chat |
+| [`/bootstrap-memory`](commands/bootstrap-memory.md) | — | Wizard único de setup |
+| [`/sync-memory`](commands/sync-memory.md) | — | Reconcilia memória com código |
+| [`/checkpoint`](commands/checkpoint.md) | `[slug]` | Snapshot de marco |
+| [`/impact`](commands/impact.md) | `[descrição\|paths]` | Raio de impacto (9 eixos) |
+| [`/handoff`](commands/handoff.md) | `[slug]` | Pacote de retomada de fim de chat |
+| [`/audit-architecture`](commands/audit-architecture.md) | — | Desvios + anti-padrões |
+| [`/use-profile`](commands/use-profile.md) | `<nome>` | Aplica perfil global |
+| [`/use-layer-profile`](commands/use-layer-profile.md) | `<layer> <nome>` | Aplica perfil de camada |
+| [`/create-profile`](commands/create-profile.md) | `<escopo> <nome>` | Cria novo perfil |
+| [`/export-config`](commands/export-config.md) | — | Empacota config + perfis (YAML) |
+| [`/import-config`](commands/import-config.md) | `<caminho>` | Carrega pacote de config |
 
 ---
 
@@ -168,7 +131,7 @@ Compara código real vs memória persistente; sinaliza desvios, anti-padrões, v
 | [enterprise-backend](ai-memory/PROFILES/enterprise-backend.md) | Backend longevo, vários times, contratos estritos |
 | [indie-game](ai-memory/PROFILES/indie-game.md) | Jogo pequeno, velocidade de iteração primeiro |
 | [saas-platform](ai-memory/PROFILES/saas-platform.md) | SaaS multi-tenant, billing/limites, API versionada |
-| [ai-product](ai-memory/PROFILES/ai-product.md) | Núcleo LLM/ML, versionamento de prompt, evals, disciplina de custo |
+| [ai-product](ai-memory/PROFILES/ai-product.md) | Núcleo LLM/ML, versionamento de prompt, evals |
 | [clean-architecture](ai-memory/PROFILES/clean-architecture.md) | Clean/Hexagonal estrita, domínio no centro |
 | [minimal](ai-memory/PROFILES/minimal.md) | Scripts, protótipos, repos descartáveis |
 
@@ -181,20 +144,22 @@ Compara código real vs memória persistente; sinaliza desvios, anti-padrões, v
 ### Database
 [postgres-scalable](ai-memory/PROFILES/DATABASE/postgres-scalable.md) · [mongodb-flex](ai-memory/PROFILES/DATABASE/mongodb-flex.md) · [redis-cache](ai-memory/PROFILES/DATABASE/redis-cache.md) · [event-store](ai-memory/PROFILES/DATABASE/event-store.md)
 
+Criar novo: `/create-profile <global|frontend|backend|database> <nome>`.
+
 ---
 
 ## Configuração
 
-Config de runtime em [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md). Controla:
+Config de runtime em `ai-memory/CORE/PROJECT_CONFIG.md` (gerado por `/bootstrap-memory`). Controla:
 
 - idioma de documentação, idioma de código, política de comentários
 - perfil global ativo + perfis por camada ativos
 - rigidez arquitetural (Flexível / Moderada / Estrita / Extrema)
 - nível de anti-alucinação (Básico / Alto / Paranoico)
-- checkpoints automáticos, handoff automático, rastreamento de impacto, rastreamento de débito
+- checkpoints automáticos, handoff automático, rastreamento de impacto, rastreamento de débito técnico
 - regras customizadas
 
-Gerado por `/bootstrap-memory`. Modificado por `/use-profile`, `/use-layer-profile`, ou edição direta.
+Modificado por `/use-profile`, `/use-layer-profile`, `/import-config`, ou edição direta.
 
 ---
 
@@ -214,7 +179,7 @@ FIM DE CHAT         → /handoff
 
 ## Protocolo anti-alucinação
 
-Codificado em [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md). IA NUNCA inventa endpoints, tabelas, serviços, dependências ou regras de negócio. Em caso de incerteza, marca:
+Codificado em `ai-memory/CORE/AI_RULES.md`. IA NUNCA inventa endpoints, tabelas, serviços, dependências ou regras de negócio. Em caso de incerteza, marca:
 
 ```
 UNKNOWN — TODO INVESTIGATE
@@ -231,41 +196,81 @@ Toda afirmação rastreável até código real ou memória persistente.
 
 Toda mudança analisada em nove eixos:
 
-direto · indireto · arquitetural · contrato · API · database · auth · websocket/evento · dependência
+`direto` · `indireto` · `arquitetural` · `contrato` · `API` · `database` · `auth` · `websocket/evento` · `dependência`
 
-Saídas em `/ai-memory/REPORTS/impact-<data>-<slug>.md`.
+Saídas em `ai-memory/REPORTS/impact-<data>-<slug>.md`.
+
+---
+
+## Estrutura do repositório
+
+```
+.
+├── .claude-plugin/
+│   ├── plugin.json          manifesto do plugin
+│   └── marketplace.json     manifesto do marketplace
+├── commands/                12 slash commands nativos do Claude Code
+├── skills/
+│   └── guardian/SKILL.md    skill principal (carrega em sessões Guardian)
+├── ai-memory/               TEMPLATE — copiado pro projeto-alvo no bootstrap
+│   ├── CORE/                manifesto, config, regras, estado
+│   ├── MODULES/             um arquivo por módulo
+│   ├── API/                 contratos públicos (HTTP, gRPC, CLI, eventos)
+│   ├── DATABASE/            schemas + notas de migração
+│   ├── FLOWS/               fluxos críticos ponta-a-ponta
+│   ├── DECISIONS/           ADRs
+│   ├── CHECKPOINTS/         snapshots datados de marcos
+│   ├── REPORTS/             saídas de impact / audit / handoff
+│   ├── COMMANDS/            docs internos dos comandos (referência)
+│   ├── SKILLS/guardian.md   doc interno da skill (referência)
+│   └── PROFILES/            perfis global + FRONTEND/ + BACKEND/ + DATABASE/
+└── README.md
+```
+
+> `commands/` e `skills/` são a superfície do plugin (lidas pelo Claude Code).
+> `ai-memory/` é template instalado no projeto-alvo via `/bootstrap-memory`.
 
 ---
 
 ## Objetivo final
 
-Fazer o projeto permanecer compreensível mesmo após:
-- resets de contexto,
-- troca de IA,
-- longa inatividade,
-- grande crescimento arquitetural.
+Fazer o projeto permanecer compreensível mesmo após resets de contexto, troca de IA, longa inatividade e grande crescimento arquitetural.
 
 Sistema autoexplicativo. Arquitetura modular pronta para IA. Ambiente de engenharia persistente.
 
 ---
 
-## Arquivos importantes
+## Contribuir
 
-- [ai-memory/SKILLS/guardian.md](ai-memory/SKILLS/guardian.md) — skill principal
-- [ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md](ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md) — manifesto
-- [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md) — regras vinculantes
-- [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md) — config de runtime
+PRs bem-vindos. Para criar/ajustar profiles, edite `ai-memory/PROFILES/`. Para criar/ajustar comandos, edite `commands/` (frontmatter YAML + corpo Markdown).
+
+Autor: **PedroVikk** · Repo: https://github.com/PedroVikk/Project-Memory-Guardian
 
 ---
 ---
 
 # 🇺🇸 English Version
 
-Transforms any project into a **self-explanatory, AI-resilient, context-resilient, modular** engineering environment that survives chat resets, AI swaps, and long inactivity.
+Turns any project into a **self-explanatory, AI-resilient, context-resilient, modular** engineering environment that survives chat resets, AI swaps, and long inactivity.
+
+## Table of Contents
+
+- [Installation](#installation)
+- [How It Works](#how-it-works)
+- [Quick Start](#quick-start)
+- [Commands](#commands)
+- [Profiles](#profiles)
+- [Configuration](#configuration)
+- [Daily Workflow](#daily-workflow)
+- [Anti-Hallucination](#anti-hallucination-protocol)
+- [Impact Tracking](#impact-tracking)
+- [Repository Layout](#repository-layout)
 
 ---
 
-## Installation (Claude Code plugin)
+## Installation
+
+### Via marketplace (recommended)
 
 Inside Claude Code, in any project:
 
@@ -274,141 +279,85 @@ Inside Claude Code, in any project:
 /plugin install project-memory-guardian@Project-Memory-Guardian
 ```
 
-Then:
+To update later:
 
 ```
-/bootstrap-memory     # first time in this project (wizard + repo analysis)
-/init-guardian        # at the start of every chat
+/plugin marketplace update Project-Memory-Guardian
 ```
 
-Commands become native slash commands (`/init-guardian`, `/sync-memory`, `/checkpoint`, `/impact`, `/handoff`, ...).
-
-### Manual install (no marketplace)
+### Manual (local marketplace)
 
 ```powershell
-git clone https://github.com/PedroVikk/Project-Memory-Guardian.git
-# add the local path as marketplace:
-# /plugin marketplace add <local-path>
+git clone https://github.com/PedroVikk/Project-Memory-Guardian.git C:\plugins\guardian
+```
+
+In Claude Code:
+
+```
+/plugin marketplace add C:\plugins\guardian
+/plugin install project-memory-guardian@Project-Memory-Guardian
+```
+
+### First time in target project
+
+```
+/bootstrap-memory     # 10-question wizard + repo analysis + first checkpoint
+/init-guardian        # loads skill at start of every chat
 ```
 
 ---
 
-## What It Does
+## How It Works
 
-Guardian installs a `/ai-memory/` knowledge layer alongside your code. Any AI assistant (Claude, Copilot, Cursor, ChatGPT, ...) reads it at session start and resumes with full project context — architecture, conventions, current state, open risks, pending work.
+Guardian has two layers:
+
+1. **Plugin** (this repo) — slash commands + `guardian` skill loaded by Claude Code.
+2. **`ai-memory/` template** — folder tree + markdown files that `/bootstrap-memory` copies into the target project. Becomes the persistent knowledge base for that project.
+
+Any AI assistant (Claude, Copilot, Cursor, ChatGPT, ...) that reads `ai-memory/` resumes the project with full context — architecture, conventions, current state, open risks, pending work.
 
 ### Guarantees
 - **Persistent memory** — survives chats, models, weeks of silence.
-- **Anti-hallucination** — facts must come from real code or memory; never invented.
-- **Impact tracking** — every change traced to direct + indirect blast radius.
+- **Anti-hallucination** — facts come from real code or memory; never invented.
+- **Impact tracking** — every change traced across direct, indirect, architectural, contract, API, DB, auth, event, dependency axes.
 - **Architectural consistency** — layer rules, conventions, language posture enforced.
-- **Multi-AI continuity** — any assistant can pick up via `/init-guardian`.
+- **Multi-AI continuity** — any assistant picks up via `/init-guardian`.
 - **Context handoffs** — `/handoff` packages a complete resumption document.
-- **Modular checkpoints** — milestone snapshots under `/ai-memory/CHECKPOINTS/`.
-- **Configurable workflows** — profiles per project type and per layer (frontend/backend/database).
-
----
-
-## Filesystem
-
-```
-ai-memory/
-├── CORE/         source-of-truth files (manifest, config, rules, state)
-├── MODULES/      one file per module
-├── API/          public contracts (HTTP, gRPC, CLI, events)
-├── DATABASE/     schemas + migration notes
-├── FLOWS/        end-to-end critical flows
-├── DECISIONS/    ADRs
-├── CHECKPOINTS/  dated milestone snapshots
-├── REPORTS/      impact / audit / handoff outputs
-├── COMMANDS/     command definitions
-├── SKILLS/       main skill (guardian.md)
-└── PROFILES/
-    ├── *.md             global profiles
-    ├── FRONTEND/*.md    frontend profiles
-    ├── BACKEND/*.md     backend profiles
-    └── DATABASE/*.md    database profiles
-```
+- **Modular checkpoints** — milestone snapshots under `ai-memory/CHECKPOINTS/`.
+- **Configurable workflows** — profiles per project type and per layer.
 
 ---
 
 ## Quick Start
 
-### 1. First time in this project
-
-```
-/bootstrap-memory
-```
-
-Runs the 10-question setup wizard, picks profiles, analyzes the repo, seeds modular docs, writes the first checkpoint.
-
-### 2. Start of every new chat
-
-```
-/init-guardian
-```
-
-Loads skill, config, rules, current state, latest checkpoint. AI confirms with one line:
-`Guardian active — profile: <name> — last checkpoint: <date-slug>`.
-
-### 3. After any meaningful change
-
-```
-/sync-memory
-```
-
-Detects diffs, updates owning modules, propagates indirect impacts, appends to changelog.
-
-### 4. After a feature / milestone
-
-```
-/checkpoint
-```
-
-Writes a dated snapshot: state, fragile spots, open risks, next steps.
-
-### 5. Before ending the chat
-
-```
-/handoff
-```
-
-Produces a resumption packet so the next session loses no context.
-
-### 6. Before risky changes
-
-```
-/impact
-```
-
-Surfaces blast radius across direct deps, contracts, API, DB, auth, events, dependencies.
-
-### 7. Periodic health check
-
-```
-/audit-architecture
-```
-
-Compares real code vs persistent memory; flags drift, anti-patterns, violations.
+| When | Command | What it does |
+|------|---------|--------------|
+| First time in project | `/bootstrap-memory` | Wizard + repo analysis + first checkpoint |
+| Start of every chat | `/init-guardian` | Loads skill, config, rules, state |
+| After change | `/sync-memory` | Reconcile memory with code |
+| After feature/milestone | `/checkpoint [slug]` | Dated snapshot |
+| Before risky change | `/impact` | Blast-radius analysis |
+| Before ending chat | `/handoff [slug]` | Resumption packet |
+| Periodic health check | `/audit-architecture` | Drift + anti-patterns |
 
 ---
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| [`/init-guardian`](ai-memory/COMMANDS/init-guardian.md) | Start of chat ritual |
-| [`/bootstrap-memory`](ai-memory/COMMANDS/bootstrap-memory.md) | One-time setup wizard |
-| [`/sync-memory`](ai-memory/COMMANDS/sync-memory.md) | Reconcile memory with code |
-| [`/checkpoint`](ai-memory/COMMANDS/checkpoint.md) | Milestone snapshot |
-| [`/impact`](ai-memory/COMMANDS/impact.md) | Blast-radius analysis |
-| [`/handoff`](ai-memory/COMMANDS/handoff.md) | End-of-chat resumption packet |
-| [`/audit-architecture`](ai-memory/COMMANDS/audit-architecture.md) | Drift + anti-pattern audit |
-| [`/use-profile`](ai-memory/COMMANDS/use-profile.md) | Apply global profile |
-| [`/use-layer-profile`](ai-memory/COMMANDS/use-layer-profile.md) | Apply frontend/backend/database profile |
-| [`/create-profile`](ai-memory/COMMANDS/create-profile.md) | Author a new profile |
-| [`/export-config`](ai-memory/COMMANDS/export-config.md) | Bundle config + profiles |
-| [`/import-config`](ai-memory/COMMANDS/import-config.md) | Load a config bundle |
+| Command | Argument | Purpose |
+|---------|----------|---------|
+| [`/init-guardian`](commands/init-guardian.md) | — | Start of chat ritual |
+| [`/bootstrap-memory`](commands/bootstrap-memory.md) | — | One-time setup wizard |
+| [`/sync-memory`](commands/sync-memory.md) | — | Reconcile memory with code |
+| [`/checkpoint`](commands/checkpoint.md) | `[slug]` | Milestone snapshot |
+| [`/impact`](commands/impact.md) | `[description\|paths]` | Blast-radius (9 axes) |
+| [`/handoff`](commands/handoff.md) | `[slug]` | End-of-chat resumption packet |
+| [`/audit-architecture`](commands/audit-architecture.md) | — | Drift + anti-pattern audit |
+| [`/use-profile`](commands/use-profile.md) | `<name>` | Apply global profile |
+| [`/use-layer-profile`](commands/use-layer-profile.md) | `<layer> <name>` | Apply layer profile |
+| [`/create-profile`](commands/create-profile.md) | `<scope> <name>` | Author a new profile |
+| [`/export-config`](commands/export-config.md) | — | Bundle config + profiles (YAML) |
+| [`/import-config`](commands/import-config.md) | `<path>` | Load a config bundle |
 
 ---
 
@@ -421,7 +370,7 @@ Compares real code vs persistent memory; flags drift, anti-patterns, violations.
 | [enterprise-backend](ai-memory/PROFILES/enterprise-backend.md) | Long-lived backend, many teams, strict contracts |
 | [indie-game](ai-memory/PROFILES/indie-game.md) | Small game project, iteration speed first |
 | [saas-platform](ai-memory/PROFILES/saas-platform.md) | Multi-tenant SaaS, billing/limits, versioned API |
-| [ai-product](ai-memory/PROFILES/ai-product.md) | LLM/ML core, prompt versioning, evals, cost discipline |
+| [ai-product](ai-memory/PROFILES/ai-product.md) | LLM/ML core, prompt versioning, evals |
 | [clean-architecture](ai-memory/PROFILES/clean-architecture.md) | Strict Clean/Hexagonal, domain-centric |
 | [minimal](ai-memory/PROFILES/minimal.md) | Scripts, prototypes, throwaway repos |
 
@@ -434,11 +383,13 @@ Compares real code vs persistent memory; flags drift, anti-patterns, violations.
 ### Database
 [postgres-scalable](ai-memory/PROFILES/DATABASE/postgres-scalable.md) · [mongodb-flex](ai-memory/PROFILES/DATABASE/mongodb-flex.md) · [redis-cache](ai-memory/PROFILES/DATABASE/redis-cache.md) · [event-store](ai-memory/PROFILES/DATABASE/event-store.md)
 
+Create new: `/create-profile <global|frontend|backend|database> <name>`.
+
 ---
 
 ## Configuration
 
-All runtime config lives in [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md). It controls:
+Runtime config lives in `ai-memory/CORE/PROJECT_CONFIG.md` (generated by `/bootstrap-memory`). Controls:
 
 - documentation language, code language, comment policy
 - active global profile + active per-layer profiles
@@ -447,7 +398,7 @@ All runtime config lives in [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PR
 - automatic checkpoints, automatic handoff, impact tracking, debt tracking
 - custom rules
 
-Generated by `/bootstrap-memory`. Modified by `/use-profile`, `/use-layer-profile`, or direct edit.
+Modified by `/use-profile`, `/use-layer-profile`, `/import-config`, or direct edit.
 
 ---
 
@@ -467,7 +418,7 @@ END CHAT        → /handoff
 
 ## Anti-Hallucination Protocol
 
-Codified in [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md). The AI must NEVER invent endpoints, tables, services, dependencies, or business rules. When uncertain, it marks:
+Codified in `ai-memory/CORE/AI_RULES.md`. The AI must NEVER invent endpoints, tables, services, dependencies, or business rules. When uncertain, it marks:
 
 ```
 UNKNOWN — TODO INVESTIGATE
@@ -482,29 +433,54 @@ All claims trace back to real code or persistent memory.
 
 ## Impact Tracking
 
-Every change is analyzed across nine axes:
+Every change analyzed across nine axes:
 
-direct · indirect · architectural · contract · API · database · auth · websocket/event · dependency
+`direct` · `indirect` · `architectural` · `contract` · `API` · `database` · `auth` · `websocket/event` · `dependency`
 
-Outputs land in `/ai-memory/REPORTS/impact-<date>-<slug>.md`.
+Outputs land in `ai-memory/REPORTS/impact-<date>-<slug>.md`.
+
+---
+
+## Repository Layout
+
+```
+.
+├── .claude-plugin/
+│   ├── plugin.json          plugin manifest
+│   └── marketplace.json     marketplace manifest
+├── commands/                12 native Claude Code slash commands
+├── skills/
+│   └── guardian/SKILL.md    main skill (loads in Guardian sessions)
+├── ai-memory/               TEMPLATE — copied to target project on bootstrap
+│   ├── CORE/                manifest, config, rules, state
+│   ├── MODULES/             one file per module
+│   ├── API/                 public contracts (HTTP, gRPC, CLI, events)
+│   ├── DATABASE/            schemas + migration notes
+│   ├── FLOWS/               end-to-end critical flows
+│   ├── DECISIONS/           ADRs
+│   ├── CHECKPOINTS/         dated milestone snapshots
+│   ├── REPORTS/             impact / audit / handoff outputs
+│   ├── COMMANDS/            in-project command docs (reference)
+│   ├── SKILLS/guardian.md   in-project skill doc (reference)
+│   └── PROFILES/            global + FRONTEND/ + BACKEND/ + DATABASE/
+└── README.md
+```
+
+> `commands/` and `skills/` are the plugin surface (loaded by Claude Code).
+> `ai-memory/` is the template installed into the target project via `/bootstrap-memory`.
 
 ---
 
 ## Final Objective
 
-Make this project remain understandable even after:
-- context resets,
-- AI swaps,
-- long inactivity,
-- large architectural growth.
+Make the project remain understandable even after context resets, AI swaps, long inactivity, and large architectural growth.
 
 A self-explanatory system. A modular AI-ready architecture. A persistent engineering environment.
 
 ---
 
-## Files of Note
+## Contributing
 
-- [ai-memory/SKILLS/guardian.md](ai-memory/SKILLS/guardian.md) — main skill
-- [ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md](ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md) — manifest
-- [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md) — binding rules
-- [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md) — runtime config
+PRs welcome. Edit `ai-memory/PROFILES/` to add/adjust profiles. Edit `commands/` (YAML frontmatter + Markdown body) to add/adjust slash commands.
+
+Author: **PedroVikk** · Repo: https://github.com/PedroVikk/Project-Memory-Guardian
