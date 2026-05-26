@@ -227,7 +227,6 @@ Sistema autoexplicativo. Arquitetura modular pronta para IA. Ambiente de engenha
 - [ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md](ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md) — manifesto
 - [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md) — regras vinculantes
 - [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md) — config de runtime
-- [criação.md](criação.md) — spec original de instalação
 
 ---
 ---
@@ -453,4 +452,3 @@ A self-explanatory system. A modular AI-ready architecture. A persistent enginee
 - [ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md](ai-memory/CORE/PROJECT_MEMORY_GUARDIAN.md) — manifest
 - [ai-memory/CORE/AI_RULES.md](ai-memory/CORE/AI_RULES.md) — binding rules
 - [ai-memory/CORE/PROJECT_CONFIG.md](ai-memory/CORE/PROJECT_CONFIG.md) — runtime config
-- [criação.md](criação.md) — original installation spec
